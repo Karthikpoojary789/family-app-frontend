@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marriage Notice Platform - Real-time Test</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: white; padding: 2rem; }
+        .card { background: #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid #334155; }
+        .alert { color: #f87171; border-color: #f87171; }
+        .notice { color: #60a5fa; border-color: #60a5fa; }
+        h1 { font-size: 1.5rem; margin-bottom: 2rem; }
+        #logs { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column-reverse; }
+    </style>
+</head>
+<body>
+    <h1>Real-time Notice Updates</h1>
+    
+    <div id="controls">
+        <button onclick="joinAdmin()" style="padding: 0.5rem 1rem; cursor: pointer;">Join Admin Room (Alerts)</button>
+    </div>
+
+    <div id="logs">
+        <!-- Events will appear here -->
+    </div>
+
+    <script>
+        const socket = io('http://localhost:5000'); // Replace with your backend port
+
+        socket.on('connect', () => {
+            addLog('System', 'Connected to real-time server', 'notice');
+        });
+
+        // Listen for new marriage notices
+        socket.on('new_marriage_notice', (data) => {
+            addLog('NEW NOTICE', `A new marriage notice has been published: ${data.name}`, 'notice');
+        });
+
+        // Listen for admin notifications
+        socket.on('notification', (data) => {
+            addLog('ADMIN NOTIFICATION', data.message, 'alert');
+        });
+
+        // Listen for fraud alerts
+        socket.on('fraud_alert', (data) => {
+            addLog('FRAUD ALERT', `CRITICAL: ${data.message}`, 'alert');
+        });
+
+        function joinAdmin() {
+            socket.emit('join_admin');
+            addLog('System', 'Requested to join admin room', 'notice');
+        }
+
+        function addLog(title, message, type) {
+            const logs = document.getElementById('logs');
+            const card = document.createElement('div');
+            card.className = `card ${type}`;
+            card.innerHTML = `<strong>${title}:</strong> ${message} <br> <small>${new Date().toLocaleTimeString()}</small>`;
+            logs.appendChild(card);
+        }
+    </script>
+</body>
+</html>
